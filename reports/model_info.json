@@ -1,0 +1,61 @@
+{
+  "model": "snapshot-averaged listwise Transformer",
+  "uses_external_semantic_model": false,
+  "features": {
+    "continuous": 138,
+    "categorical": [
+      "category",
+      "location_id"
+    ]
+  },
+  "seeds": [
+    42,
+    7,
+    13,
+    21,
+    33,
+    55,
+    77,
+    101,
+    202,
+    303,
+    404
+  ],
+  "epochs": 8,
+  "snapshot_epochs": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "train_days": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "train_rows": 1052596,
+  "train_positive_searches": 31292,
+  "test_rows": 979632,
+  "test_searches": 29368,
+  "val_day4_ndcg10": 0.30835827,
+  "seed_seconds": {
+    "42": 56.9,
+    "7": 57.8,
+    "13": 56.4,
+    "21": 57.3,
+    "33": 55.8,
+    "55": 56.6,
+    "77": 64.8,
+    "101": 57.4,
+    "202": 55.1,
+    "303": 55.3,
+    "404": 55.4
+  },
+  "seconds": 664.1,
+  "submission": "pipeline/out/submission.csv",
+  "submission_sha256": "0F76C959611DA09556206D3D5AD8240DB906ADF12DD62229C13B3809E867D776"
+}

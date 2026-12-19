@@ -1,0 +1,53 @@
+{
+  "protocol": {
+    "train_days": [0, 1, 2, 3],
+    "validation_day": 4,
+    "validation_searches": 6397,
+    "train_positive_rows": 837898,
+    "train_positive_searches": 24895,
+    "uses_external_semantic_model": false
+  },
+  "old_e5_reference": {
+    "causal_v2_blend_ndcg10": 0.30799447,
+    "compliant_with_no_external_sources": false,
+    "reason": "uses 7 columns derived from intfloat/multilingual-e5-small"
+  },
+  "baseline_models_day4_ndcg10": {
+    "catboost_s42": 0.29977267,
+    "catboost_v3_s42": 0.30150158,
+    "catboost_v3_s7": 0.30265970,
+    "catboost_v3_s13": 0.30251665,
+    "catboost_v3_group": 0.30198629,
+    "lightgbm_v3_d0_s42": 0.29107749,
+    "lightgbm_v3_d0_s7": 0.28948936,
+    "lightgbm_v3_d0_s13": 0.29092499,
+    "lightgbm_v3_d0_group": 0.29646514
+  },
+  "transformer_day4_ndcg10": {
+    "strict_best_epoch_7_seeds": 0.30534761,
+    "strict_best_epoch_11_seeds": 0.30629938,
+    "strict_snapshot_ep3_8_7_seeds": 0.306485,
+    "strict_snapshot_ep3_8_new4_seeds": 0.307543,
+    "strict_snapshot_ep3_8_11_seeds_selected": 0.30835827,
+    "strict_snapshot_ep4_8_11_seeds": 0.30799861,
+    "strict_snapshot_ep5_8_11_seeds": 0.30820327,
+    "strict_snapshot_ep3_7_11_seeds": 0.30764152,
+    "strict_snapshot_ep1_8_11_seeds": 0.30741278,
+    "burnin_snapshot_ep3_8_7_seeds": 0.30404684
+  },
+  "selected_recipe": {
+    "model": "ListwiseRanker (listwise Transformer)",
+    "features": {"continuous": 138, "categorical": ["category", "location_id"]},
+    "seeds": [42, 7, 13, 21, 33, 55, 77, 101, 202, 303, 404],
+    "epochs": 8,
+    "snapshot_epochs": [3, 4, 5, 6, 7, 8],
+    "aggregation": "per-search z-score per epoch, average epochs per seed, average seeds",
+    "val_day4_ndcg10": 0.30835827,
+    "improvement_over_old_e5_reference": 0.0003638
+  },
+  "exploratory_blends_not_selected": {
+    "tf11_snapshot_ep3_8_plus_single_lgb42_w0.10": 0.30923514,
+    "tf11_snapshot_ep3_8_plus_cat_group_w0.10_lgb_group_w0.075": 0.30932660,
+    "reason_not_selected": "tiny, unstable gains; adds CatBoost/LightGBM and extra feature tables (v3) to the final solution"
+  }
+}

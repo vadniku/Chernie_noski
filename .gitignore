@@ -1,0 +1,43 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Jupyter / IDE / ОС ---
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Данные задания (не распространяются) ---
+data/*
+!data/README.md
+
+# --- Сгенерированные таблицы признаков, кэши и модели ---
+*.parquet
+*.feather
+pipeline/cache/
+pipeline/artifacts/
+pipeline/out/
+artifacts_ref/
+catboost_info/
+*.cbm
+*.pt
+*.pth
+*.npz
+*.npy
+
+# --- Результаты, логи, сабмиты ---
+*.log
+submission*.csv
+submission*.txt
+packed_*.csv
+*.zip
+*.sha256

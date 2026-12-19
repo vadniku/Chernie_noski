@@ -1,0 +1,6 @@
+# Python 3.12+. GPU-прогоны выполнялись на torch 2.9.0+cu130 (CUDA 13.0).
+# Для CUDA-сборки torch установите его отдельно с индексом PyTorch, затем -r requirements.txt.
+numpy==2.2.6
+pandas==2.3.3
+pyarrow==24.0.0
+torch==2.9.0

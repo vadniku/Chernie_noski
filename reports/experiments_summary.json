@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-18",
+  "uses_external_models_or_data": false,
+  "protocol": {
+    "day4": {
+      "train_days": [0, 1, 2, 3],
+      "validation_day": 4,
+      "val_rows": 646811,
+      "val_searches": 19084,
+      "val_valid_searches": 6397,
+      "train_positive_rows": 837898,
+      "train_positive_searches": 24895
+    },
+    "day3_temporal": {
+      "train_days": [0, 1, 2],
+      "validation_day": 3,
+      "val_rows": 628634,
+      "val_searches": 18301,
+      "val_valid_searches": 5938,
+      "train_positive_rows": 636051,
+      "train_positive_searches": 18957
+    },
+    "experiment_seeds": [42, 7, 13],
+    "epochs": 8,
+    "snapshot_epochs": [3, 4, 5, 6, 7, 8],
+    "aggregation": "per-epoch per-search z-score -> mean epochs 3-8 per seed -> mean seeds"
+  },
+  "variants": {
+    "base": "current pipeline: ListwiseRanker, width 64, 2 layers, dropout 0.1, listwise cross-entropy",
+    "dropout02": "base with dropout 0.2",
+    "hybrid": "base loss + 0.5 * gain-difference-weighted pairwise RankNet loss",
+    "pair": "only gain-difference-weighted pairwise RankNet loss",
+    "recency": "base loss weighted by search recency exp(-(max_train_day - day) / 4.0)",
+    "width96": "base with d_model 96 and dim_feedforward 192"
+  },
+  "day4_validation": {
+    "baseline_3seed_ensemble": 0.30485278,
+    "baseline_per_seed": {"42": 0.30033070, "7": 0.29904405, "13": 0.29928183},
+    "results": {
+      "dropout02": {
+        "ensemble": 0.30596611,
+        "delta_vs_base": 0.00111333,
+        "paired_t": 1.18,
+        "per_seed": {"42": 0.30297168, "7": 0.30140950, "13": 0.30372725}
+      },
+      "hybrid": {
+        "ensemble": 0.30530188,
+        "delta_vs_base": 0.00044910,
+        "paired_t": 1.02,
+        "per_seed": {"42": 0.30154696, "7": 0.30065863, "13": 0.30005276}
+      },
+      "pair": {
+        "ensemble": 0.30394232,
+        "delta_vs_base": -0.00091046,
+        "paired_t": -0.98,
+        "per_seed": {"42": 0.30146837, "7": 0.29860484, "13": 0.30253143}
+      },
+      "recency": {
+        "ensemble": 0.30409408,
+        "delta_vs_base": -0.00075871,
+        "paired_t": -0.90,
+        "per_seed": {"42": 0.30063218, "7": 0.29930855, "13": 0.30030565}
+      },
+      "width96": {
+        "ensemble": 0.30434819,
+        "delta_vs_base": -0.00050459,
+        "paired_t": -0.34,
+        "per_seed": {"42": 0.29790904, "7": 0.29960414, "13": 0.30099221}
+      }
+    }
+  },
+  "day3_temporal_validation": {
+    "baseline_3seed_ensemble": 0.29565999,
+    "baseline_per_seed": {"42": 0.29119969, "7": 0.29224032, "13": 0.29273192},
+    "results": {
+      "dropout02": {
+        "ensemble": 0.29559919,
+        "delta_vs_base": -0.00006080,
+        "paired_t": -0.07,
+        "per_seed": {"42": 0.29163600, "7": 0.29501236, "13": 0.29426637}
+      },
+      "hybrid": {
+        "ensemble": 0.29480988,
+        "delta_vs_base": -0.00085011,
+        "paired_t": -1.87,
+        "per_seed": {"42": 0.29026260, "7": 0.29276655, "13": 0.29197043}
+      }
+    }
+  },
+  "aggregation_ablations_day4_11seeds": {
+    "note": "same trained predictions (seeds 42,7,13,21,33,55,77,101,202,303,404; 8 epochs); only final epoch/seed aggregation differs",
+    "results": {
+      "per_search_z_ep3_8_selected": {"ndcg10": 0.30835827, "delta_vs_selected": 0.0, "paired_t": null},
+      "weighted_z_ep3_8_linear_weights": {"ndcg10": 0.30847039, "delta_vs_selected": 0.00011211, "paired_t": 0.17},
+      "raw_logits_ep3_8": {"ndcg10": 0.30802526, "delta_vs_selected": -0.00033301, "paired_t": -0.72},
+      "log_softmax_ep3_8": {"ndcg10": 0.30802526, "delta_vs_selected": -0.00033301, "paired_t": -0.72},
+      "global_z_ep3_8": {"ndcg10": 0.30796846, "delta_vs_selected": -0.00038981, "paired_t": -0.84},
+      "softmax_ep3_8": {"ndcg10": 0.30790711, "delta_vs_selected": -0.00045116, "paired_t": -0.86},
+      "search_rank_ep3_8": {"ndcg10": 0.30778784, "delta_vs_selected": -0.00057043, "paired_t": -0.93},
+      "median_z_ep3_8": {"ndcg10": 0.30778647, "delta_vs_selected": -0.00057180, "paired_t": -1.27},
+      "per_search_z_ep1_8": {"ndcg10": 0.30741278, "delta_vs_selected": -0.00094550, "paired_t": -1.20},
+      "oracle_best_epoch_per_seed": {"ndcg10": 0.30629938, "delta_vs_selected": -0.00205889, "paired_t": -1.98}
+    }
+  },
+  "decision": {
+    "selected": "unchanged snapshot-averaged listwise Transformer (11 seeds, epochs 3-8, per-search z-score)",
+    "reason": "no tested variant gives a stable gain on both day-4 and day-3 temporal folds above noise; dropout02 (+0.00111 on day-4) is flat on day-3 (-0.00006), hybrid (+0.00045) flips negative on day-3 (-0.00085); aggregation alternatives differ by at most +-0.0006 with |t| <= 1.3. Keeping the simpler validated recipe; no code, model or submission changes."
+  }
+}
