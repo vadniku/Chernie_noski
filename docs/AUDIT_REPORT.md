@@ -1,10 +1,11 @@
 # Аудит решения AvitoClassic (без E5; target-зависимые признаки причинные)
 
-Дата рабочего прогона: 19.12.2026. Скрипт: `pipeline/audit.py` (запуск в
-рабочей копии проекта: `python -u -m pipeline.audit`), машинно-читаемые
-результаты: `pipeline/artifacts/audit_report.json` (в репозитории сохранена
-копия `reports/audit_report.json`, `passed = true`). Упакованный сабмит
-отдельно проверен `pipeline/verify_submission.py`.
+Дата рабочего прогона: 19.12.2026; повторный аудит: 20.12.2026. Скрипт:
+`pipeline/audit.py` (запуск в рабочей копии проекта: `python -u -m
+pipeline.audit`), машинно-читаемые результаты:
+`pipeline/artifacts/audit_report.json` (в репозитории сохранена копия
+`reports/audit_report.json`, `passed = true`). Упакованный сабмит отдельно
+проверен `pipeline/verify_submission.py`.
 
 ## Итог
 

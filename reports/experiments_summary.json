@@ -104,6 +104,6 @@
   },
   "decision": {
     "selected": "unchanged snapshot-averaged listwise Transformer (11 seeds, epochs 3-8, per-search z-score)",
-    "reason": "no tested variant gives a stable gain on both day-4 and day-3 temporal folds above noise; dropout02 (+0.00111 on day-4) is flat on day-3 (-0.00006), hybrid (+0.00045) flips negative on day-3 (-0.00085); aggregation alternatives differ by at most +-0.0006 with |t| <= 1.3. Keeping the simpler validated recipe; no code, model or submission changes."
+    "reason": "no tested variant gives a stable gain on both day-4 and day-3 temporal folds above noise; dropout02 (+0.00111 on day-4) is flat on day-3 (-0.00006), hybrid (+0.00045) flips negative on day-3 (-0.00085); non-oracle aggregation alternatives differ by at most +-0.001 with |t| <= 1.3 (oracle epoch selection: -0.00206, |t| = 1.98). Keeping the simpler validated recipe; no code, model or submission changes."
   }
 }

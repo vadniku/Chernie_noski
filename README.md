@@ -100,10 +100,10 @@ train.csv.gz / test.csv.gz
   отклонения `log_price`/`pctr`/`log_age` от медиан категории и локации,
   частоты запросов (`query_freq_rows/searches/days`), частоты заголовков и
   товаров (`title_freq_rows`, `item_freq_rows`, `item_freq_searches`).
-- **28 причинных target encodings и производных:** сглаженные TE для
-  query/item/title/cat/loc/catloc (`gain`, `click`, `contact`, `count`,
-  `seen`), разности (`te_item_gain_minus_cat`, `te_query_gain_minus_cat`,
-  `te_title_gain_minus_query`) и within-search производные.
+- **28 причинных target encodings и производных:** 15 сглаженных TE для
+  query/item/title (`gain`, `click`, `contact`, `count`, `seen`), 3 разности
+  (`te_item_gain_minus_cat`, `te_query_gain_minus_cat`,
+  `te_title_gain_minus_query`) и 10 within-search производных.
 - **2 категориальных:** `category`, `location_id` (обучаемые эмбеддинги
   размерности 8).
 - Служебные `search_id`, `item_id`, `group`, `day`, `target`, `is_test` и

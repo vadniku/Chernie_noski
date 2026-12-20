@@ -1,7 +1,7 @@
 """Причинно-корректные признаки: агрегаты и target encoding по прошлым дням.
 
 Скрипт берёт готовые `train_base.parquet` и `test_base.parquet` и заменяет
-трандуктивные агрегаты и leave-one-day-out кодировки на expanding-window версии:
+трансдуктивные агрегаты и leave-one-day-out кодировки на expanding-window версии:
 
   - строка train за день d видит только дни < d;
   - строка test видит только train-дни 0–4;
