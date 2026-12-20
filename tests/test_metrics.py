@@ -100,7 +100,7 @@ def test_search_bounds_rejects_empty_and_unsorted_groups() -> None:
         zscore_within_search(np.array([1.0, 2.0]), np.array([1, 0]))
 
 
-def test_prepare_numeric_applies_log_scaling_and_nan_cleanup() -> None:
+def test_prepare_numeric_applies_log_scaling_and_nan_handling() -> None:
     frame = pd.DataFrame(
         {
             "item_age_days": [3.0, np.inf, -1.0],
