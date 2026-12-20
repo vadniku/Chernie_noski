@@ -44,7 +44,8 @@
       "max_abs": 0.0
     },
     "day0_target_encoding_differences_zero": {
-      "max_abs": 0.0
+      "max_abs": 0.0,
+      "n_columns": 11
     },
     "test_base_and_features_alignment": {
       "test_rows": 979632
@@ -117,6 +118,7 @@
     },
     "submission_sha256_matches_model_info": {
       "sha256": "0F76C959611DA09556206D3D5AD8240DB906ADF12DD62229C13B3809E867D776",
+      "matches_model_info": true,
       "matches_published_artifact": true
     },
     "saved_test_scores_finite_and_shaped": {
@@ -170,6 +172,6 @@
       ]
     }
   },
-  "seconds": 26.3,
+  "seconds": 23.7,
   "passed": true
 }

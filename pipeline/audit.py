@@ -70,6 +70,22 @@ CODE_COLUMNS = (
     "location_code",
     "cat_loc_code",
 )
+RELATIVE_TARGET_ENCODING_COLUMNS = (
+    "te_item_gain",
+    "te_title_gain",
+    "te_query_gain",
+    "te_item_click",
+    "te_item_contact",
+    "te_query_contact",
+)
+DAY0_ZERO_DERIVATIVE_COLUMNS = [
+    "te_query_gain_minus_cat",
+    "te_item_gain_minus_cat",
+    "te_title_gain_minus_query",
+    "te_query_click_minus_cat",
+    "te_query_contact_minus_cat",
+    *(f"{column}_grp_diff" for column in RELATIVE_TARGET_ENCODING_COLUMNS),
+]
 
 
 class AuditRecorder:
@@ -222,14 +238,18 @@ def expected_aggregates(
 
 
 def max_abs_difference(expected: np.ndarray, actual: np.ndarray) -> float:
-    """Считает максимальное абсолютное расхождение двух числовых массивов."""
-    return float(
-        np.nanmax(
-            np.abs(
-                expected.astype(np.float64) - actual.astype(np.float64)
-            )
-        )
-    )
+    """Считает максимальное абсолютное расхождение без пропуска NaN/inf.
+
+    Несовпадение форм и любые нефинитные значения считаются провалом
+    (возвращается ``inf``), чтобы пропуск или NaN не скрыли расхождение.
+    """
+    expected = np.asarray(expected, dtype=np.float64)
+    actual = np.asarray(actual, dtype=np.float64)
+    if expected.shape != actual.shape:
+        return float("inf")
+    if not np.isfinite(expected).all() or not np.isfinite(actual).all():
+        return float("inf")
+    return float(np.max(np.abs(expected - actual), initial=0.0))
 
 
 def validate_metadata_and_schema(
@@ -310,8 +330,7 @@ def validate_causal_features(
             "group",
             *aggregate_columns,
             *encoding_columns,
-            "te_item_gain_grp_diff",
-            "te_title_gain_minus_query",
+            *DAY0_ZERO_DERIVATIVE_COLUMNS,
         ],
     )
     recorder.check(
@@ -330,25 +349,26 @@ def validate_causal_features(
     day_zero_values = causal_train.loc[
         day_zero, [*aggregate_columns, *encoding_columns]
     ].to_numpy(dtype=np.float64)
-    day_zero_max = float(np.nanmax(np.abs(day_zero_values)))
+    day_zero_max = max_abs_difference(
+        np.zeros_like(day_zero_values), day_zero_values
+    )
     recorder.check(
         "day0_target_dependent_features_zero",
         day_zero_max == 0.0,
         day0_rows=int(day_zero.sum()),
         max_abs=day_zero_max,
     )
-    day_zero_diff = float(
-        np.abs(
-            causal_train.loc[
-                day_zero,
-                ["te_item_gain_grp_diff", "te_title_gain_minus_query"],
-            ].to_numpy()
-        ).max()
+    day_zero_derivatives = causal_train.loc[
+        day_zero, DAY0_ZERO_DERIVATIVE_COLUMNS
+    ].to_numpy(dtype=np.float64)
+    day_zero_diff = max_abs_difference(
+        np.zeros_like(day_zero_derivatives), day_zero_derivatives
     )
     recorder.check(
         "day0_target_encoding_differences_zero",
         day_zero_diff == 0.0,
         max_abs=day_zero_diff,
+        n_columns=len(DAY0_ZERO_DERIVATIVE_COLUMNS),
     )
     del causal_train
     gc.collect()
@@ -560,11 +580,14 @@ def validate_model_info_and_submission(
         n_unique=int(len(np.unique(scores))),
     )
     digest = hashlib.sha256(SUBMISSION_PATH.read_bytes()).hexdigest().upper()
+    matches_model_info = info.get("submission_sha256") == digest
+    matches_published = digest == PUBLISHED_SUBMISSION_SHA256
     recorder.check(
         "submission_sha256_matches_model_info",
-        info.get("submission_sha256") == digest,
+        matches_model_info and matches_published,
         sha256=digest,
-        matches_published_artifact=digest == PUBLISHED_SUBMISSION_SHA256,
+        matches_model_info=matches_model_info,
+        matches_published_artifact=matches_published,
     )
 
     scores_exists = TEST_SCORES_PATH.is_file()
@@ -588,12 +611,9 @@ def validate_model_info_and_submission(
             sort=False,
             validate="one_to_one",
         )
-        diff = float(
-            np.nanmax(
-                np.abs(
-                    merged["score"].to_numpy(dtype=np.float64) - scores
-                )
-            )
+        diff = max_abs_difference(
+            merged["score"].to_numpy(dtype=np.float64),
+            scores,
         )
         recorder.check(
             "saved_test_scores_match_submission",

@@ -80,8 +80,6 @@ def prepare_numeric(
     values = frame[continuous].to_numpy(dtype=np.float32, copy=True)
     values[~np.isfinite(values)] = np.nan
     for column, name in enumerate(continuous):
-        if name == "price_vs_user_logcat_median_7d":
-            continue
         if name in LOG_SCALED_EXACT or name.endswith(LOG_SCALED_SUFFIXES):
             values[:, column] = np.sign(values[:, column]) * np.log1p(
                 np.abs(values[:, column])

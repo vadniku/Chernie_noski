@@ -15,6 +15,7 @@ from avito_ranker.listwise_transformer import (
     prepare_numeric,
     search_bounds,
 )
+from pipeline.audit import max_abs_difference
 from pipeline.training_utils import NDCGEvaluator, zscore_within_search
 
 
@@ -197,3 +198,15 @@ def test_iter_search_batches_covers_every_row_once_and_respects_buckets() -> Non
     ):
         assert np.array_equal(left_rows, right_rows)
         assert np.array_equal(left_padding, right_padding)
+
+
+def test_audit_max_abs_difference_rejects_nonfinite_and_shape_mismatch() -> None:
+    expected = np.array([1.0, 2.0], dtype=np.float64)
+    assert max_abs_difference(expected, expected) == 0.0
+    assert max_abs_difference(expected, expected + 0.5) == pytest.approx(0.5)
+    assert max_abs_difference(expected, np.array([1.0])) == float("inf")
+    with_nan = np.array([1.0, np.nan])
+    assert max_abs_difference(with_nan, with_nan) == float("inf")
+    assert max_abs_difference(with_nan, expected) == float("inf")
+    with_inf = np.array([1.0, np.inf])
+    assert max_abs_difference(with_inf, with_inf) == float("inf")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -59,6 +60,64 @@ def test_encode_text_columns_codes_texts_and_features() -> None:
     )
     assert redacted["txt_redacted_query"] == pytest.approx(1.0)
     assert redacted["txt_redacted_title"] == pytest.approx(1.0)
+
+    # Флаги исторически ищут подстроку «скрыто» (в том числе словоформы),
+    # а не только маркер [скрыто].
+    _, _, _, _, _, broad_values = build_features.encode_text_columns(
+        np.array(["бронежилет скрытого ношения"]),
+        np.array(["Душевой комплект скрытого монтажа"]),
+    )
+    broad = dict(zip(names, broad_values[0].tolist(), strict=True))
+    assert broad["txt_redacted_query"] == pytest.approx(1.0)
+    assert broad["txt_redacted_title"] == pytest.approx(1.0)
+
+
+def test_load_base_frame_rejects_duplicate_pairs_and_keeps_unique_rows(
+    monkeypatch,
+) -> None:
+    def loader_for(train: pd.DataFrame, test: pd.DataFrame):
+        def load(path: Path, has_target: bool) -> pd.DataFrame:
+            del path
+            return (train if has_target else test).copy()
+
+        return load
+
+    duplicate_train = pd.DataFrame(
+        {
+            "search_id": ["s1", "s1", "s1"],
+            "item_id": ["i1", "i1", "i2"],
+            "target": [1.0, 0.0, 0.0],
+        }
+    )
+    test = pd.DataFrame({"search_id": ["s3"], "item_id": ["i3"]})
+    monkeypatch.setattr(
+        build_features,
+        "load_source_csv",
+        loader_for(duplicate_train, test),
+    )
+    with pytest.raises(RuntimeError, match="повторяются пары"):
+        build_features.load_base_frame(Path("train.csv.gz"), Path("test.csv.gz"))
+
+    unique_train = pd.DataFrame(
+        {
+            "search_id": ["s2", "s1", "s1"],
+            "item_id": ["i1", "i1", "i2"],
+            "target": [1.0, 0.0, 0.0],
+        }
+    )
+    monkeypatch.setattr(
+        build_features,
+        "load_source_csv",
+        loader_for(unique_train, test),
+    )
+    frame = build_features.load_base_frame(
+        Path("train.csv.gz"), Path("test.csv.gz")
+    )
+    assert frame["search_id"].tolist() == ["s1", "s1", "s2", "s3"]
+    assert frame["item_id"].tolist() == ["i1", "i2", "i1", "i3"]
+    assert frame["group"].tolist() == [0, 0, 1, 2]
+    assert frame["is_test"].tolist() == [0, 0, 0, 1]
+    assert np.isnan(frame.loc[3, "target"])
 
 
 def test_add_derived_numeric_features_formulas() -> None:

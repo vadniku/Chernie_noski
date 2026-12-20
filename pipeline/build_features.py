@@ -170,6 +170,8 @@ def encode_text_columns(
                 numbers,
                 first_word,
                 len(text),
+                # Историческое правило финальных признаков: подстрока «скрыто»
+                # после casefold, а не только маркер [скрыто].
                 int("скрыто" in raw.casefold()),
             )
             query_cache[raw] = info
@@ -212,6 +214,7 @@ def encode_text_columns(
         features[index, 9] = float(bool(query_words) and query_words == title_words)
         features[index, 10] = len(query_numbers)
         features[index, 11] = len(title_numbers)
+        # То же правило, что и для query: подстрока «скрыто» в исходном тексте.
         features[index, 12] = int("скрыто" in raw_title.casefold())
         features[index, 13] = query_redacted
         if index and index % 1_000_000 == 0:
@@ -235,7 +238,7 @@ def load_base_frame(train_csv: Path, test_csv: Path) -> pd.DataFrame:
     train = load_source_csv(train_csv, has_target=True)
     test = load_source_csv(test_csv, has_target=False)
     train["target"] = train["target"].astype(np.float32)
-    test["target"] = np.nan
+    test["target"] = np.full(len(test), np.nan, dtype=np.float32)
     train["is_test"] = np.int8(0)
     test["is_test"] = np.int8(1)
     if len(set(train.search_id.unique()) & set(test.search_id.unique())):
@@ -245,10 +248,10 @@ def load_base_frame(train_csv: Path, test_csv: Path) -> pd.DataFrame:
     gc.collect()
     if not frame.search_id.is_monotonic_increasing:
         frame = frame.sort_values("search_id", kind="stable").reset_index(drop=True)
+    if frame.duplicated(KEY_COLUMNS).any():
+        raise RuntimeError("В данных повторяются пары search_id, item_id")
     group_codes, unique_groups = pd.factorize(frame["search_id"], sort=False)
     frame["group"] = group_codes.astype(np.int32)
-    if len(unique_groups) != frame["group"].nunique():
-        raise RuntimeError("Некорректные коды поисков")
     log_progress(f"всего строк {len(frame):,}, поисков {len(unique_groups):,}")
     return frame
 

@@ -35,6 +35,11 @@ def test_normalize_text_handles_unicode_redaction_numbers_and_model_tokens() -> 
     assert hidden.numbers == frozenset({"13"})
     assert hidden.model_tokens == frozenset()
 
+    # Без квадратных скобок словоформа «скрытого» не удаляется из текста.
+    wordform = normalize_text("бронежилет скрытого ношения")
+    assert wordform.text == "бронежилет скрытого ношения"
+    assert "скрытого" in wordform.words
+
 
 def test_lexical_signals_flags_and_fractions() -> None:
     exact = lexical_signals("iPhone 13", "  iphone   13 ")

@@ -214,6 +214,17 @@ def test_verify_submission_accepts_valid_pack_and_rejects_corruption(
 
     with pytest.raises(ValueError, match="3 строки"):
         decode_packed(write_packed("two_lines.txt", "a\nb\n"))
+    bad_base64 = write_packed(
+        "bad_base64.txt", f"{HEADER}\n{'0' * 64}\n!!!!\n"
+    )
+    with pytest.raises(ValueError, match="распаковать"):
+        decode_packed(bad_base64)
+    bad_zlib = write_packed(
+        "bad_zlib.txt",
+        f"{HEADER}\n{'0' * 64}\n{base64.b64encode(b'not-zlib').decode('ascii')}\n",
+    )
+    with pytest.raises(ValueError, match="распаковать"):
+        decode_packed(bad_zlib)
     bad_header = write_packed(
         "bad_header.txt", packed_path.read_text(encoding="ascii").replace(HEADER, "OTHER", 1)
     )

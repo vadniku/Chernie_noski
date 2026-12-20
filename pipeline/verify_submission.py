@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import binascii
 import hashlib
 import sys
 import zlib
@@ -32,8 +33,11 @@ def decode_packed(packed_path: Path) -> tuple[bytes, str, bytes]:
         raise ValueError(f"Ожидались 3 строки, получено {len(lines)}")
     if lines[0] != packer.HEADER:
         raise ValueError(f"Неверный заголовок: {lines[0]!r}")
-    compressed = base64.b64decode(lines[2])
-    raw_indices = zlib.decompress(compressed)
+    try:
+        compressed = base64.b64decode(lines[2], validate=True)
+        raw_indices = zlib.decompress(compressed)
+    except (binascii.Error, zlib.error) as error:
+        raise ValueError(f"Не удалось распаковать индексы: {error}") from error
     return raw_bytes, lines[1], raw_indices
 
 
